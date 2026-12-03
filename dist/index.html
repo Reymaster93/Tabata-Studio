@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10151d">
+  <meta name="description" content="Genera un allenamento Tabata total body di 26 minuti e seguilo con il timer guidato. A corpo libero e senza salti.">
+  <meta property="og:title" content="Tabata Studio">
+  <meta property="og:description" content="Allenamenti total body a corpo libero, con esercizi personalizzabili e timer guidato.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/favicon.ico?v=13" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+  <link rel="manifest" href="/app.webmanifest?v=13">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Tabata Studio">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Tabata Studio</title>
+  <link rel="stylesheet" href="style.css?v=16">
+  <script src="movements.js?v=18" defer></script>
+  <script src="figure.js" defer></script>
+  <script src="timer-audio.js?v=7" defer></script>
+  <script src="app.js?v=18" defer></script>
+</head>
+<body>
+  <main>
+    <div id="preparation">
+    <header>
+      <p class="eyebrow">Allenamento a corpo libero</p>
+      <h1>Tabata Studio</h1>
+      <p class="subtitle">26 minuti · 4 blocchi · senza salti</p>
+      <button id="install-app" type="button" class="test-audio" hidden>Installa Tabata Studio</button>
+    </header>
+
+    <div class="workspace">
+      <section class="panel setup" aria-labelledby="setup-title">
+        <h2 id="setup-title">Il tuo allenamento</h2>
+        <label for="level">Difficoltà</label>
+        <select id="level">
+          <option value="0">Facile</option>
+          <option value="1" selected>Intermedia</option>
+          <option value="2">Avanzata</option>
+        </select>
+        <p class="block-meta">Per ogni livello puoi scegliere tra 5 esercizi in ciascun menu. Il circuito dura sempre 26 minuti.</p>
+        <button class="primary" id="generate" type="button">Genera nuovo allenamento</button>
+        <p id="plan-status" role="status" aria-atomic="true"></p>
+        <ul class="tags" aria-label="Gruppi e capacità allenati">
+          <li>Quadricipiti</li><li>Glutei e posteriori</li><li>Petto</li><li>Spalle</li>
+          <li>Tricipiti</li><li>Schiena</li><li>Core</li><li>Cardio</li>
+        </ul>
+      </section>
+
+      <section class="panel setup" aria-labelledby="launch-title">
+        <h2 id="launch-title">Avvia il circuito</h2>
+        <div class="audio-controls" role="group" aria-label="Audio del timer">
+          <audio id="timer-signal" preload="auto" src="audio/work.wav"></audio>
+          <div class="audio-options">
+            <label class="sound"><input type="checkbox" id="sound" checked> Segnale sonoro</label>
+            <label class="sound"><input type="checkbox" id="voice"> Voce guida</label>
+          </div>
+          <button type="button" class="test-audio" id="test-audio">Prova audio</button>
+          <p class="audio-status" id="audio-status" role="status"></p>
+        </div>
+        <button class="primary" id="launch" type="button">Avvia allenamento</button>
+      </section>
+    </div>
+
+    <section class="program" aria-labelledby="program-title">
+      <h2 id="program-title">Programma</h2>
+      <div id="plan"></div>
+    </section>
+
+    <details class="panel">
+      <summary>Come funziona</summary>
+      <p>6 minuti di riscaldamento, 4 blocchi da 4 minuti e 4 minuti di defaticamento. In ogni blocco alterna A e B per quattro giri, con 20 secondi di lavoro e 10 di recupero per esercizio.</p>
+      <p>Gli esercizi a corpo libero senza attrezzi offrono uno stimolo limitato per dorsali e bicipiti. I link agli esercizi aprono una ricerca su YouTube.</p>
+      <p>Mantieni la pagina aperta durante il timer. Interrompi in caso di dolore, capogiri o malessere.</p>
+    </details>
+    </div>
+      <section class="panel timer" id="session" hidden aria-labelledby="timer-title" data-phase="warm">
+        <h2 class="sr-only" id="timer-title">Timer guidato</h2>
+        <button type="button" id="reset">Torna alla preparazione</button>
+        <div class="timer-display">
+          <div class="timer-readout">
+            <div class="phase" id="phase" role="status">Pronto</div>
+            <div class="clock" id="clock" role="timer" aria-label="Tempo rimanente nella fase">01:00</div>
+          </div>
+          <div class="movement" id="timer-movement"></div>
+          <div id="current">Marcia sul posto</div>
+          <p class="movement-cue" id="timer-cue"></p>
+          <p id="next"></p>
+        </div>
+        <div class="circuit-clock">
+          <span id="circuit-label">Tempo rimanente nel circuito</span>
+          <span id="circuit-time" role="timer" aria-labelledby="circuit-label">26:00</span>
+        </div>
+        <progress id="progress" max="1560" value="0" aria-label="Avanzamento allenamento"></progress>
+        <div class="controls transport" role="group" aria-label="Navigazione esercizi">
+          <button type="button" id="previous-exercise"><span>Precedente</span><small></small></button>
+          <button type="button" class="primary" id="start">Avvia</button>
+          <button type="button" id="next-exercise"><span>Successivo</span><small></small></button>
+        </div>
+        <div class="phase-actions">
+          <button type="button" id="skip" hidden>Vai al recupero</button>
+
+          <button type="button" id="skip-warmup">Salta al primo blocco</button>
+          <button type="button" id="finish" hidden>Concludi allenamento</button>
+        </div>
+      </section>
+  </main>
+  <dialog class="panel movement-dialog" id="movement-dialog" aria-labelledby="movement-title">
+    <div class="dialog-header">
+      <h2 id="movement-title"></h2>
+      <form method="dialog"><button type="submit">Chiudi</button></form>
+    </div>
+    <div class="movement" id="preview-movement"></div>
+    <p class="movement-cue" id="preview-cue"></p>
+  </dialog>
+  <template id="movement-scene">
+    <svg viewBox="0 0 240 162" role="img" aria-label="Dimostrazione dell’esercizio">
+      <g class="scene-lines" fill="none" aria-hidden="true">
+        <circle cx="120" cy="82" r="52" />
+        <circle cx="120" cy="82" r="67" stroke-dasharray="2 6" />
+        <path d="M37 151H203 M46 155H194" />
+      </g>
+      <g class="movement-prop" aria-hidden="true">
+        <path class="prop-wall" d="M188 29V150 M194 35V150"/>
+        <path class="prop-bench" d="M159 103H204V109H159Z M168 109V150 M196 109V150"/>
+        <path class="prop-chair" d="M65 121H101V126H65Z M70 126V150 M96 126V150 M67 121L62 91"/>
+      </g>
+      <g class="mannequin" aria-hidden="true">
+        <path class="mannequin-shadow"/><path class="far-arm"/><path class="far-leg"/><path class="far-shoe"/>
+        <path class="leg"/><path class="shoe"/><path class="neck"/><path class="top"/>
+        <path class="top-seam"/><path class="arm"/><circle class="head" r="10"/>
+      </g>
+      <path class="recovery-figure" d="M111 64V97 M129 64V97" aria-hidden="true"/>
+      <path class="finished-figure" d="M103 81L115 93L137 70" aria-hidden="true"/>
+    </svg>
+    <button type="button" class="motion-toggle" aria-label="Metti in pausa la dimostrazione" hidden>
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path class="pause-icon" d="M7 5V15 M13 5V15"/>
+        <path class="play-icon" d="M7 5L15 10L7 15Z"/>
+      </svg>
+    </button>
+  </template>
+</body>
+</html>
