@@ -220,10 +220,29 @@ function updateControls() {
   startButton.textContent = { ready: 'Avvia', running: 'Pausa', paused: 'Riprendi', done: 'Terminato' }[state];
 }
 
+const musicEnabled = get('music-enabled');
+const musicTrack = get('music-track');
+const music = createWorkoutMusic(musicTrack, musicEnabled, () => {
+  const phase = phases[index];
+  if (state !== 'running' || !['work', 'rest'].includes(phase?.kind)) return null;
+  const secondsIntoPhase = phase.seconds - (deadline - performance.now()) / 1000;
+  return Math.max(0, secondsIntoPhase + (phase.kind === 'rest' ? 20 : 0));
+}, () => { get('music-error').textContent = 'Musica non disponibile su questo dispositivo.'; });
+
+musicEnabled.addEventListener('change', () => {
+  musicTrack.hidden = get('music-label').hidden = !musicEnabled.checked;
+  music.sync();
+});
+musicTrack.addEventListener('change', music.sync);
+const signalPlayer = get('timer-signal');
+signalPlayer.addEventListener('playing', () => music.duck(voiceOption.checked));
+for (const event of ['pause', 'ended', 'error']) signalPlayer.addEventListener(event, () => music.duck(false));
+
 function cuePhase() {
   const phase = phases[index];
   const kind = !phase ? 'done' : phase.kind === 'rest' ? 'rest' : 'work';
   const exercise = state === 'running' ? phase.exercise : undefined;
+  music.sync();
   timerAudio.play(kind, exercise);
 }
 
@@ -272,6 +291,7 @@ startButton.addEventListener('click', () => {
     if (state === 'done') return;
     clearInterval(interval);
     state = 'paused';
+    music.stop();
     timerAudio.stop();
   } else {
     audioStatus.textContent = '';
@@ -316,6 +336,8 @@ skipWarmupButton.addEventListener('click', () => {
 resetButton.addEventListener('click', () => {
   clearInterval(interval);
   state = 'ready';
+  music.stop();
+  get('music-error').textContent = '';
   showSession(false);
   get('launch').focus({ preventScroll: true });
   timerAudio.stop();
@@ -348,6 +370,7 @@ testAudioButton.addEventListener('click', () => {
 document.addEventListener('visibilitychange', () => {
   tick();
   syncScreenLock();
+  if (!document.hidden && state === 'running') music.sync();
 });
 window.addEventListener('pageshow', syncScreenLock);
 generateButton.addEventListener('click', () => generate());

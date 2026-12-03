@@ -52,3 +52,9 @@ Su iPhone, apri il sito in Safari e scegli **Condividi → Aggiungi alla scherma
 Per aggiungere un esercizio, inserisci il nome nella categoria e nel livello in `app.js`, poi definisci lo stesso nome in `movements.js` con istruzioni e pose. In `audio/voice/` aggiungi le due tracce previste da `timer-audio.js`: voce sola e voce preceduta dal segnale. La guida esistente è stata sintetizzata con Piper e la voce italiana Paola. Le tracce finite vengono riprodotte dal browser.
 
 Dopo una modifica, verifica la selezione in tutti i livelli, il passaggio lavoro–recupero, la corrispondenza tra nome, figura e voce e le quattro combinazioni delle opzioni audio. Controlla anche la navigazione con le frecce e il layout in verticale e in orizzontale.
+
+## Musica del circuito
+
+Attiva **Musica nei quattro blocchi** e scegli un brano prima di iniziare. Il timer sincronizza gli estratti con lavoro e recupero anche dopo una pausa o un salto. Il volume scende durante la voce guida.
+
+[Voltaic](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600056) e [Enter the Party](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100240) di Kevin MacLeod sono distribuiti con licenza [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Gli estratti sono stati tagliati in cicli di 30 secondi con filtro e attenuazione negli ultimi 10 secondi. Il ramo `pre-musica` conserva la versione precedente. Per annullare la modifica esegui `git revert` sul commit musicale e ripubblica `dist/`.

@@ -20,7 +20,8 @@
   <script src="movements.js?v=18" defer></script>
   <script src="figure.js" defer></script>
   <script src="timer-audio.js?v=7" defer></script>
-  <script src="app.js?v=18" defer></script>
+  <script src="music.js?v=1" defer></script>
+  <script src="app.js?v=19" defer></script>
 </head>
 <body>
   <main>
@@ -58,6 +59,12 @@
             <label class="sound"><input type="checkbox" id="sound" checked> Segnale sonoro</label>
             <label class="sound"><input type="checkbox" id="voice"> Voce guida</label>
           </div>
+          <label class="sound"><input type="checkbox" id="music-enabled"> Musica nei quattro blocchi</label>
+          <label for="music-track" id="music-label" hidden>Brano</label>
+          <select id="music-track" hidden>
+            <option value="voltaic">Voltaic · elettronica</option>
+            <option value="enter-the-party">Enter the Party · funk</option>
+          </select>
           <button type="button" class="test-audio" id="test-audio">Prova audio</button>
           <p class="audio-status" id="audio-status" role="status"></p>
         </div>
@@ -75,6 +82,7 @@
       <p>6 minuti di riscaldamento, 4 blocchi da 4 minuti e 4 minuti di defaticamento. In ogni blocco alterna A e B per quattro giri, con 20 secondi di lavoro e 10 di recupero per esercizio.</p>
       <p>Gli esercizi a corpo libero senza attrezzi offrono uno stimolo limitato per dorsali e bicipiti. I link agli esercizi aprono una ricerca su YouTube.</p>
       <p>Mantieni la pagina aperta durante il timer. Interrompi in caso di dolore, capogiri o malessere.</p>
+      <p>Musica di Kevin MacLeod. <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1600056">Voltaic</a> e <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100240">Enter the Party</a>, su <a href="https://incompetech.com/">Incompetech</a>, con licenza <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Estratti adattati in cicli di 30 secondi con filtro e variazioni di volume per il recupero.</p>
     </details>
     </div>
       <section class="panel timer" id="session" hidden aria-labelledby="timer-title" data-phase="warm">
@@ -90,6 +98,7 @@
           <p class="movement-cue" id="timer-cue"></p>
           <p id="next"></p>
         </div>
+        <p id="music-error" class="audio-status" role="status"></p>
         <div class="circuit-clock">
           <span id="circuit-label">Tempo rimanente nel circuito</span>
           <span id="circuit-time" role="timer" aria-labelledby="circuit-label">26:00</span>
