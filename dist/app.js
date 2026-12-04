@@ -221,19 +221,14 @@ function updateControls() {
 }
 
 const musicEnabled = get('music-enabled');
-const musicTrack = get('music-track');
-const music = createWorkoutMusic(musicTrack, musicEnabled, () => {
+const music = createWorkoutMusic(musicEnabled, () => {
   const phase = phases[index];
   if (state !== 'running' || !['work', 'rest'].includes(phase?.kind)) return null;
-  const secondsIntoPhase = phase.seconds - (deadline - performance.now()) / 1000;
-  return Math.max(0, secondsIntoPhase + (phase.kind === 'rest' ? 20 : 0));
+  const firstWork = phases.find(item => item.kind === 'work');
+  return Math.max(0, phase.elapsed - firstWork.elapsed + phase.seconds - (deadline - performance.now()) / 1000);
 }, () => { get('music-error').textContent = 'Musica non disponibile su questo dispositivo.'; });
 
-musicEnabled.addEventListener('change', () => {
-  musicTrack.hidden = get('music-label').hidden = !musicEnabled.checked;
-  music.sync();
-});
-musicTrack.addEventListener('change', music.sync);
+musicEnabled.addEventListener('change', music.sync);
 const signalPlayer = get('timer-signal');
 signalPlayer.addEventListener('playing', () => music.duck(voiceOption.checked));
 for (const event of ['pause', 'ended', 'error']) signalPlayer.addEventListener(event, () => music.duck(false));
@@ -242,7 +237,6 @@ function cuePhase() {
   const phase = phases[index];
   const kind = !phase ? 'done' : phase.kind === 'rest' ? 'rest' : 'work';
   const exercise = state === 'running' ? phase.exercise : undefined;
-  music.sync();
   timerAudio.play(kind, exercise);
 }
 
@@ -266,7 +260,10 @@ function tick() {
     deadline += remaining;
   }
   if (state === 'running') remaining = deadline - now;
-  if (previous !== index) cuePhase();
+  if (previous !== index) {
+    if (phases[previous]?.kind === 'warm' || !['work', 'rest'].includes(phases[index]?.kind)) music.sync();
+    cuePhase();
+  }
   renderTimer();
 }
 
@@ -280,6 +277,7 @@ function showSession(active) {
 }
 
 get('launch').addEventListener('click', () => {
+  music.shuffle(phases.filter(phase => phase.kind === 'work').length);
   showSession(true);
   startButton.click();
   startButton.focus({ preventScroll: true });
@@ -298,6 +296,7 @@ startButton.addEventListener('click', () => {
     state = 'running';
     deadline = performance.now() + remaining;
     interval = setInterval(tick, 100);
+    music.sync();
     cuePhase();
   }
   updateControls();
@@ -310,6 +309,7 @@ function skipTo(nextIndex) {
   if (state === 'running') deadline = performance.now() + remaining;
   updateControls();
   renderTimer();
+  music.sync();
   cuePhase();
 }
 

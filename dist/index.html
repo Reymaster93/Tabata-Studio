@@ -20,8 +20,8 @@
   <script src="movements.js?v=18" defer></script>
   <script src="figure.js" defer></script>
   <script src="timer-audio.js?v=7" defer></script>
-  <script src="music.js?v=1" defer></script>
-  <script src="app.js?v=19" defer></script>
+  <script src="music.js?v=2" defer></script>
+  <script src="app.js?v=20" defer></script>
 </head>
 <body>
   <main>
@@ -59,12 +59,7 @@
             <label class="sound"><input type="checkbox" id="sound" checked> Segnale sonoro</label>
             <label class="sound"><input type="checkbox" id="voice"> Voce guida</label>
           </div>
-          <label class="sound"><input type="checkbox" id="music-enabled"> Musica nei quattro blocchi</label>
-          <label for="music-track" id="music-label" hidden>Brano</label>
-          <select id="music-track" hidden>
-            <option value="voltaic">Voltaic · elettronica</option>
-            <option value="enter-the-party">Enter the Party · funk</option>
-          </select>
+          <label class="sound"><input type="checkbox" id="music-enabled"> Musica casuale nei quattro blocchi</label>
           <button type="button" class="test-audio" id="test-audio">Prova audio</button>
           <p class="audio-status" id="audio-status" role="status"></p>
         </div>
