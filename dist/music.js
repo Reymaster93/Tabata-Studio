@@ -1,32 +1,41 @@
 'use strict';
 
 function createWorkoutMusic(enabled, getPosition, report) {
-  const tracks = ['voltaic', 'enter-the-party'];
+  const titles = ['Voltaic', 'Enter the Party', 'Cipher', 'Club Diver', 'Cut and Run', 'Ice Flow', 'Electrodoodle', 'How it Begins'];
+  const tracks = titles.map(title => title.toLowerCase().replace(/ /g, '-'));
   const clipSeconds = 30;
-  let first = 0, cycles = 0, source;
+  let order = [], sources = [];
   let previousFirst;
   const storageKey = 'tabata-studio.first-music-track';
   let context, output, loading;
   let generation = 0, quiet = false;
 
   function shuffle(count) {
-    cycles = count;
+    order = [];
     try { previousFirst = localStorage.getItem(storageKey) || previousFirst; } catch {}
-    const previous = tracks.indexOf(previousFirst);
-    first = previous < 0 ? Math.floor(Math.random() * tracks.length) : (previous + 1) % tracks.length;
+    while (order.length < count) {
+      const bag = tracks.slice();
+      const last = order[order.length - 1] || previousFirst;
+      while (bag.length && order.length < count) {
+        const choices = bag.length === tracks.length ? bag.filter(track => track !== last) : bag;
+        const track = choices[Math.floor(Math.random() * choices.length)];
+        order.push(track);
+        bag.splice(bag.indexOf(track), 1);
+      }
+    }
   }
 
   function titleAt(seconds) {
-    return ['Voltaic', 'Enter the Party'][(first + Math.floor(seconds / clipSeconds)) % tracks.length];
+    return titles[tracks.indexOf(order[Math.floor(seconds / clipSeconds)])];
   }
 
   function stop() {
     generation++;
-    if (source) {
+    for (const source of sources) {
       source.stop();
       source.disconnect();
-      source = null;
     }
+    sources = [];
   }
 
   function duck(value) {
@@ -53,35 +62,29 @@ function createWorkoutMusic(enabled, getPosition, report) {
           const response = await fetch('audio/music/' + track + '.mp3');
           if (!response.ok) throw Error('Music unavailable');
           return context.decodeAudioData(await response.arrayBuffer());
-        })).then(buffers => {
-          const frames = context.sampleRate * clipSeconds;
-          const channels = Math.max(...buffers.map(buffer => buffer.numberOfChannels));
-          const mix = context.createBuffer(channels, frames * buffers.length, context.sampleRate);
-          buffers.forEach((buffer, index) => {
-            for (let channel = 0; channel < channels; channel++) {
-              const samples = buffer.getChannelData(Math.min(channel, buffer.numberOfChannels - 1));
-              mix.copyToChannel(samples.subarray(0, frames), channel, index * frames);
-            }
-          });
-          return mix;
-        }).catch(error => {
+        })).catch(error => {
           loading = null;
           throw error;
         });
       }
-      const [mix] = await Promise.all([loading, context.resume()]);
+      const [buffers] = await Promise.all([loading, context.resume()]);
       if (version !== generation) return;
       const position = getPosition();
       if (position === null) return;
-      const remaining = cycles * clipSeconds - position;
-      if (remaining <= 0) return;
-      source = context.createBufferSource();
-      source.buffer = mix;
-      source.loop = true;
-      source.connect(output);
-      source.start(0, (first * clipSeconds + position) % mix.duration, remaining);
-      if (previousFirst !== tracks[first]) {
-        previousFirst = tracks[first];
+      const current = Math.floor(position / clipSeconds);
+      if (current >= order.length) return;
+      const now = context.currentTime;
+      for (let i = current; i < order.length; i++) {
+        const delta = i * clipSeconds - position;
+        const offset = Math.max(0, -delta);
+        const source = context.createBufferSource();
+        source.buffer = buffers[tracks.indexOf(order[i])];
+        source.connect(output);
+        source.start(now + Math.max(0, delta), offset, clipSeconds - offset);
+        sources.push(source);
+      }
+      if (previousFirst !== order[0]) {
+        previousFirst = order[0];
         try { localStorage.setItem(storageKey, previousFirst); } catch {}
       }
     } catch {
