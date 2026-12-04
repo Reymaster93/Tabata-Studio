@@ -150,6 +150,12 @@ function renderTimer() {
     get('phase').setAttribute('aria-label', status);
     const nextPhase = phases[index + 1];
     const recovering = phase?.kind === 'rest';
+    const title = get('music-title');
+    title.hidden = !musicEnabled.checked || !['work', 'rest'].includes(phase?.kind);
+    if (!title.hidden) {
+      const elapsed = phase.elapsed - phases.find(item => item.kind === 'work').elapsed;
+      title.textContent = '♫ ' + music.titleAt(elapsed);
+    }
     get('current').textContent = phase?.exercise ?? 'Allenamento terminato!';
     if (!get('session').hidden) {
       const shown = recovering ? nextPhase : phase;
