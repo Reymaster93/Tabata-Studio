@@ -1,6 +1,6 @@
 'use strict';
 
-function createWorkoutMusic(enabled, getPosition, report) {
+function createWorkoutMusic(enabled, blockSeconds, getPosition, report) {
   const titles = ['Voltaic', 'Enter the Party', 'Cipher', 'Club Diver', 'Cut and Run', 'Ice Flow', 'Electrodoodle', 'How it Begins'];
   const tracks = titles.map(title => title.toLowerCase().replace(/ /g, '-'));
   const clipSeconds = 30;
@@ -13,20 +13,17 @@ function createWorkoutMusic(enabled, getPosition, report) {
   function shuffle(count) {
     order = [];
     try { previousFirst = localStorage.getItem(storageKey) || previousFirst; } catch {}
-    while (order.length < count) {
-      const bag = tracks.slice();
-      const last = order[order.length - 1] || previousFirst;
-      while (bag.length && order.length < count) {
-        const choices = bag.length === tracks.length ? bag.filter(track => track !== last) : bag;
-        const track = choices[Math.floor(Math.random() * choices.length)];
-        order.push(track);
-        bag.splice(bag.indexOf(track), 1);
-      }
+    const bag = tracks.slice();
+    while (order.length < count && bag.length) {
+      const remaining = order.length === 0 ? bag.filter(track => track !== previousFirst) : bag;
+      const track = remaining[Math.floor(Math.random() * remaining.length)];
+      order.push(track);
+      bag.splice(bag.indexOf(track), 1);
     }
   }
 
   function titleAt(seconds) {
-    return titles[tracks.indexOf(order[Math.floor(seconds / clipSeconds)])];
+    return titles[tracks.indexOf(order[Math.floor(seconds / blockSeconds)])];
   }
 
   function stop() {
@@ -71,16 +68,18 @@ function createWorkoutMusic(enabled, getPosition, report) {
       if (version !== generation) return;
       const position = getPosition();
       if (position === null) return;
-      const current = Math.floor(position / clipSeconds);
+      const current = Math.floor(position / blockSeconds);
       if (current >= order.length) return;
       const now = context.currentTime;
       for (let i = current; i < order.length; i++) {
-        const delta = i * clipSeconds - position;
+        const delta = i * blockSeconds - position;
         const offset = Math.max(0, -delta);
         const source = context.createBufferSource();
         source.buffer = buffers[tracks.indexOf(order[i])];
+        source.loop = true;
+        source.loopEnd = clipSeconds;
         source.connect(output);
-        source.start(now + Math.max(0, delta), offset, clipSeconds - offset);
+        source.start(now + Math.max(0, delta), offset % clipSeconds, blockSeconds - offset);
         sources.push(source);
       }
       if (previousFirst !== order[0]) {

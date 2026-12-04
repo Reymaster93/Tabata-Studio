@@ -106,6 +106,11 @@ function renderPlan(previous = null) {
     sequence('Defaticamento · 4 min', cool);
 }
 
+const intervalsPerBlock = 8;
+const workSeconds = 20;
+const restSeconds = 10;
+const blockSeconds = intervalsPerBlock * (workSeconds + restSeconds);
+
 function buildTimer() {
   phases = [];
   let elapsed = 0;
@@ -115,11 +120,11 @@ function buildTimer() {
   }
   warm.forEach(exercise => add('warm', 'Riscaldamento', exercise, 60));
   chosen.forEach((pair, block) => {
-    for (let step = 0; step < 8; step++) {
+    for (let step = 0; step < intervalsPerBlock; step++) {
       const round = Math.floor(step / 2) + 1;
       const label = `Blocco ${block + 1} · Giro ${round}/4`;
-      add('work', label, pair[step % 2], 20);
-      add('rest', label, 'Riposo', 10);
+      add('work', label, pair[step % 2], workSeconds);
+      add('rest', label, 'Riposo', restSeconds);
     }
   });
   cool.forEach(exercise => add('cool', 'Defaticamento', exercise, 60));
@@ -227,7 +232,7 @@ function updateControls() {
 }
 
 const musicEnabled = get('music-enabled');
-const music = createWorkoutMusic(musicEnabled, () => {
+const music = createWorkoutMusic(musicEnabled, blockSeconds, () => {
   const phase = phases[index];
   if (state !== 'running' || !['work', 'rest'].includes(phase?.kind)) return null;
   const firstWork = phases.find(item => item.kind === 'work');
@@ -283,7 +288,7 @@ function showSession(active) {
 }
 
 get('launch').addEventListener('click', () => {
-  music.shuffle(phases.filter(phase => phase.kind === 'work').length);
+  music.shuffle(chosen.length);
   showSession(true);
   startButton.click();
   startButton.focus({ preventScroll: true });
