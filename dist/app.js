@@ -192,14 +192,13 @@ function renderTimer() {
   get('circuit-time').textContent = formatTime(progress.max - completed);
 }
 
-const tvMode = get('tv-mode');
 const tvVideo = get('tv-activity');
 const tvStatus = get('tv-status');
-tvMode.checked = /SmartTV|Smart-TV|HbbTV|webOS|NetCast|Tizen|GoogleTV|Android TV|BRAVIA|CrKey|AFT[A-Z]/i.test(navigator.userAgent);
+const isTVBrowser = /Smart[ -]?TV|HbbTV|Web0S|NetCast|Tizen.*\bTV\b|Google[ -]?TV|Android TV|BRAVIA|CrKey|\bAFT[A-Z0-9]+\b|Roku|Viera|InettvBrowser/i.test(navigator.userAgent);
 tvVideo.muted = true;
 
 function shouldPlayTVVideo() {
-  return tvMode.checked && state === 'running' && !document.hidden;
+  return isTVBrowser && state === 'running' && !document.hidden;
 }
 
 function stopTVVideo() {
@@ -222,6 +221,7 @@ function syncTVVideo() {
   }
   tvVideo.hidden = false;
   tvStatus.textContent = '';
+  if (!tvVideo.hasAttribute('src')) tvVideo.src = 'video/tv-activity.mp4';
   const playing = tvVideo.play();
   if (playing) playing.catch(error => {
     if (error.name !== 'AbortError') reportTVPlaybackError();

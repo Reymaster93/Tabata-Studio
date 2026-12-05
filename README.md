@@ -61,4 +61,4 @@ Attiva **Un brano casuale per blocco**. Ogni blocco di quattro minuti usa un bra
 
 ## Modalità TV
 
-Prima di avviare il circuito, attiva **Modalità TV · mantieni attivo lo schermo**. La modalità è preselezionata sui browser riconosciuti come TV. Durante il timer riproduce un breve video muto sotto il contatore del circuito. Il video si ferma in pausa, a fine allenamento e quando si lascia la pagina. La gestione del salvaschermo dipende dal browser e dal firmware del televisore.
+La modalità TV si attiva automaticamente sui browser riconosciuti come TV. Durante il timer riproduce un breve video muto sotto il contatore del circuito. Il video si ferma in pausa, a fine allenamento e quando si lascia la pagina. Sugli altri dispositivi l’app usa la richiesta standard per tenere acceso lo schermo, quando disponibile. La gestione del salvaschermo dipende dal browser e dal firmware del televisore.
