@@ -192,6 +192,44 @@ function renderTimer() {
   get('circuit-time').textContent = formatTime(progress.max - completed);
 }
 
+const tvMode = get('tv-mode');
+const tvVideo = get('tv-activity');
+const tvStatus = get('tv-status');
+tvMode.checked = /SmartTV|Smart-TV|HbbTV|webOS|NetCast|Tizen|GoogleTV|Android TV|BRAVIA|CrKey|AFT[A-Z]/i.test(navigator.userAgent);
+tvVideo.muted = true;
+
+function shouldPlayTVVideo() {
+  return tvMode.checked && state === 'running' && !document.hidden;
+}
+
+function stopTVVideo() {
+  tvVideo.pause();
+  tvVideo.hidden = true;
+  tvStatus.textContent = '';
+}
+
+function reportTVPlaybackError() {
+  if (shouldPlayTVVideo()) {
+    tvVideo.hidden = true;
+    tvStatus.textContent = 'Riproduzione video non disponibile in questo browser.';
+  }
+}
+
+function syncTVVideo() {
+  if (!shouldPlayTVVideo()) {
+    stopTVVideo();
+    return;
+  }
+  tvVideo.hidden = false;
+  tvStatus.textContent = '';
+  const playing = tvVideo.play();
+  if (playing) playing.catch(error => {
+    if (error.name !== 'AbortError') reportTVPlaybackError();
+  });
+}
+
+tvVideo.addEventListener('error', reportTVPlaybackError, true);
+
 let screenLock;
 let screenLockPending = false;
 
@@ -221,6 +259,7 @@ async function syncScreenLock() {
 }
 
 function updateControls() {
+  syncTVVideo();
   syncScreenLock();
   const locked = state !== 'ready';
   [generateButton, level, ...plan.querySelectorAll('.exercise-select')].forEach(button => {
@@ -380,10 +419,15 @@ testAudioButton.addEventListener('click', () => {
 });
 document.addEventListener('visibilitychange', () => {
   tick();
+  syncTVVideo();
   syncScreenLock();
   if (!document.hidden && state === 'running') music.sync();
 });
-window.addEventListener('pageshow', syncScreenLock);
+window.addEventListener('pagehide', stopTVVideo);
+window.addEventListener('pageshow', () => {
+  syncTVVideo();
+  syncScreenLock();
+});
 generateButton.addEventListener('click', () => generate());
 level.addEventListener('change', () => generate());
 movementDialog.addEventListener('close', () => previewFigure.show('', 'idle'));
