@@ -221,7 +221,7 @@ function syncTVVideo() {
   }
   tvVideo.hidden = false;
   tvStatus.textContent = '';
-  if (!tvVideo.hasAttribute('src')) tvVideo.src = 'video/tv-activity.mp4';
+  if (!tvVideo.hasAttribute('src')) tvVideo.src = 'video/tv-activity.mp4?v=2';
   const playing = tvVideo.play();
   if (playing) playing.catch(error => {
     if (error.name !== 'AbortError') reportTVPlaybackError();
@@ -282,6 +282,10 @@ musicEnabled.addEventListener('change', music.sync);
 const signalPlayer = get('timer-signal');
 signalPlayer.addEventListener('playing', () => music.duck(voiceOption.checked));
 for (const event of ['pause', 'ended', 'error']) signalPlayer.addEventListener(event, () => music.duck(false));
+// Some TV browsers interrupt the video while a cue is playing.
+for (const event of ['ended', 'error']) signalPlayer.addEventListener(event, () => {
+  if (shouldPlayTVVideo() && tvVideo.paused) syncTVVideo();
+});
 
 function cuePhase() {
   const phase = phases[index];

@@ -16,14 +16,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <title>Tabata Studio</title>
-  <link rel="stylesheet" href="style.css?v=18">
+  <link rel="stylesheet" href="style.css?v=19">
   <script src="movements.js?v=18" defer></script>
   <script src="figure.js" defer></script>
   <script src="timer-audio.js?v=7" defer></script>
   <script src="music.js?v=5" defer></script>
-  <script src="app.js?v=24" defer></script>
+  <script src="app.js?v=25" defer></script>
 </head>
 <body>
+  <video id="tv-activity" hidden muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
   <main>
     <div id="preparation">
     <header>
@@ -97,7 +98,6 @@
         <p id="music-error" class="audio-status" role="status"></p>
         <p id="tv-status" class="audio-status" role="status"></p>
         <div class="circuit-clock">
-          <video id="tv-activity" hidden muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback aria-hidden="true"></video>
           <span id="circuit-label">Tempo rimanente nel circuito</span>
           <span id="circuit-time" role="timer" aria-labelledby="circuit-label">26:00</span>
         </div>
